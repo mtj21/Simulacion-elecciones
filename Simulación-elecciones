@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de escaños del Congreso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--sf:#fff;--ink:#14213d;--mu:#56627a;--ln:#d3dae5;--ft:#e2e7ef;--ac:#7a1f2b;--au:#7d5a0c;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1526;--sf:#15203a;--ink:#e8ecf4;--mu:#9ca8bd;--ln:#2d3a58;--ft:#22304e;--ac:#e49aa6;--au:#e0bb62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1526;--sf:#15203a;--ink:#e8ecf4;--mu:#9ca8bd;--ln:#2d3a58;--ft:#22304e;--ac:#e49aa6;--au:#e0bb62;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1080px;margin:0 auto;padding:0 16px 32px}
+header{padding:22px 0 14px;margin-bottom:14px;border-bottom:3px solid var(--ac)}
+h1{margin:0 0 6px;font:700 clamp(27px,6vw,40px)/1.1 Newsreader,Georgia,serif;letter-spacing:-.01em}
+header p{margin:0;color:var(--mu);max-width:62ch}
+.grid{display:grid;gap:14px;align-items:start}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px 14px}
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5;box-shadow:0 8px 14px -10px rgba(10,20,40,.45)}
+@media(min-width:900px){.grid{grid-template-columns:1.25fr 1fr;gap:20px}.stage{top:calc(env(safe-area-inset-top,0px) + 14px);padding:18px 20px}}
+.chart{position:relative}
+svg{display:block;width:100%;height:auto}
+.seat{fill:none;stroke:var(--ln);stroke-width:1;transition:fill .35s,stroke .35s,opacity .35s}
+.seat.on{fill:var(--c);stroke:none}
+.seat.dim{opacity:.15}
+.seat.on:hover{stroke:var(--ink);stroke-width:1.8}
+.core{position:absolute;left:0;right:0;bottom:1%;text-align:center;line-height:1.1;pointer-events:none}
+.core b{display:block;font:700 clamp(32px,9vw,46px)/1 Newsreader,Georgia,serif;transition:color .3s}
+.core span{font-size:12px;color:var(--mu)}
+.free{margin:6px 0 0;text-align:center;font-size:14px;color:var(--mu)}
+#pact{margin-top:10px;padding-top:8px;border-top:1px solid var(--ln)}
+.barw{position:relative;padding-top:20px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--ft);transition:box-shadow .3s}
+.bar i{display:block;height:100%;transition:width .25s}
+.mk{position:absolute;left:50.29%;top:16px;width:2px;height:22px;margin-left:-1px;background:var(--au);opacity:.75;border-radius:1px}
+.mkl{position:absolute;left:50.29%;top:0;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--au);letter-spacing:.02em}
+#pt{margin:8px 0 0;font-size:14px}
+#pact.win #pt{color:var(--ac);font-weight:600}
+#pact.win .bar{box-shadow:0 0 0 2px color-mix(in srgb,var(--au) 55%,transparent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:500 14px "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 13px;cursor:pointer;transition:border-color .15s,color .15s,transform .1s}
+.btn:hover,.st button:hover{border-color:var(--ac)}
+.btn:active{transform:translateY(1px)}
+.btn.ok{border-color:var(--ac);color:var(--ac)}
+.hint{margin:10px 0 2px;font-size:13.5px;color:var(--mu)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 8px;margin:0 -8px;border-radius:8px;border-bottom:1px solid var(--ln);transition:background .15s}
+.row:last-child{border:0}
+.row:hover{background:color-mix(in srgb,var(--c) 9%,transparent)}
+.pk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.pk input{width:18px;height:18px;margin:0;accent-color:var(--c)}
+.nm{display:flex;align-items:center;gap:8px;font-weight:600}
+.nm i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:36px;height:36px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);font-size:19px;line-height:1;cursor:pointer}
+.st input{width:58px;height:36px;box-sizing:border-box;text-align:center;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);font:600 16px "Public Sans",system-ui,sans-serif;-moz-appearance:textfield}
+.st input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sl{grid-column:1/-1;width:100%;margin:0;accent-color:var(--c)}
+footer{margin-top:18px;font-size:13px;color:var(--mu);max-width:84ch}
+footer a{color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+.confetti i{position:absolute;top:36%;border-radius:2px;opacity:0;animation:pop 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes pop{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Simulador de escaños</h1>
+<p>Reparte los 350 escaños del Congreso de los Diputados con el resultado que te gustaría ver en las elecciones generales de 2026. La mayoría absoluta está en 176.</p>
+</header>
+<div class="grid">
+<section class="card stage" aria-label="Hemiciclo">
+<div class="chart"><svg id="hc" viewBox="0 0 600 312" role="img" aria-label="Hemiciclo con el reparto de escaños"></svg>
+<div class="core"><b id="tot">0</b><span>de 350 escaños</span></div></div>
+<p class="free" id="free" aria-live="polite"></p>
+<div id="pact" hidden>
+  <div class="barw">
+    <span class="mkl" aria-hidden="true">176</span>
+    <div class="bar" id="bar"></div>
+    <span class="mk" aria-hidden="true"></span>
+  </div>
+  <p id="pt"></p>
+</div>
+</section>
+<section class="card">
+<div class="tools"><button class="btn" id="r23" type="button">Partir de 2023</button><button class="btn" id="clr" type="button">Vaciar</button><button class="btn" id="cp" type="button">Copiar resumen</button></div>
+<p class="hint" id="msg" aria-live="polite">Ajusta los escaños de cada partido. Marca la casilla para incluirlo en un pacto.</p>
+<ul id="rows"></ul>
+</section>
+</div>
+<footer><p>Simulación personal con fines ilustrativos: no es una encuesta, un pronóstico ni un resultado oficial. El reparto de 2023 es una referencia aproximada: Sumar obtuvo 31 escaños, que aquí se dividen entre Frente Amplio (26) y Podemos (5), y el escaño de UPN figura en Otros. Resultados oficiales en el sitio del <a href="https://www.interior.gob.es" target="_blank" rel="noopener">Ministerio del Interior</a>.</p></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),N=350,M=176;
+// nombre, color, escaños 2023 (referencia), posición en el hemiciclo
+const P=[['PP','#1b6ec2',137,10],['PSOE','#d8232a',121,2],['Vox','#5fae2e',33,11],['Frente Amplio','#e2327a',26,1],['Podemos','#6c2a8e',5,0],['ERC','#f28c1e',7,5],['Junts','#17a89c',7,7],['EH Bildu','#b4d02e',6,4],['PNV','#12805c',5,6],['BNG','#7cc3e8',1,3],['Coalición Canaria','#e6c229',1,8],['Se Acabó la Fiesta','#8b5e3c',0,12],['Otros','#9aa3ad',1,9]];
+const H=P.map((_,i)=>i).sort((a,b)=>P[a][3]-P[b][3]);
+// geometría del hemiciclo
+const K=10,rs=[...Array(K)].map((_,i)=>135+i*155/(K-1)),sr=rs.reduce((a,b)=>a+b),ns=rs.map(r=>Math.round(N*r/sr));
+for(let d=N-ns.reduce((a,b)=>a+b),i=K-1;d;i=(i+K-1)%K){ns[i]+=Math.sign(d);d-=Math.sign(d)}
+const S=[];rs.forEach((r,i)=>{for(let j=0;j<ns[i];j++){const a=Math.PI-j*Math.PI/(ns[i]-1);S.push([a,300+r*Math.cos(a),300-r*Math.sin(a)])}});
+S.sort((p,q)=>q[0]-p[0]);
+$('hc').innerHTML=S.map(s=>`<circle class="seat" cx="${s[1].toFixed(1)}" cy="${s[2].toFixed(1)}" r="6.6"/>`).join('');
+const C=[...$('hc').children];
+// estado: arrancamos con el reparto de 2023 si no hay nada guardado
+let v=P.map(p=>p[2]);
+try{const s=JSON.parse(localStorage.getItem('esc29n'));if(Array.isArray(s)&&s.length===P.length&&s.every(Number.isInteger)&&s.every(x=>x>=0)&&s.reduce((a,b)=>a+b,0)<=N)v=s}catch(e){}
+const tot=()=>v.reduce((a,b)=>a+b,0),H0=$('msg').textContent;
+const canHover=matchMedia('(hover:hover)').matches;
+let tm,hoverParty=null,hadMajority=false;
+function say(t){$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent=H0,3500)}
+function set(i,x){const m=v[i]+N-tot();if(x>m)say('No quedan escaños libres. Reduce otro partido para asignar más.');v[i]=Math.max(0,Math.min(Math.round(x)||0,m));render()}
+function currentPact(){const s=new Set();R.forEach((r,i)=>{if(r.ck.checked)s.add(i)});return s}
+function paintSeats(){
+  const on=currentPact(),hp=hoverParty;let k=0;
+  for(const i of H){
+    const dim=!!((on.size&&!on.has(i))||(hp!==null&&hp!==i));
+    for(let n=0;n<v[i];n++){
+      const el=C[k++];
+      el.style.setProperty('--c',P[i][1]);
+      el.classList.add('on');
+      el.classList.toggle('dim',dim);
+      el.title=P[i][0]+' · '+v[i]+' escaños';
+    }
+  }
+  for(;k<N;k++){
+    const el=C[k];
+    el.classList.remove('on','dim');
+    el.style.removeProperty('--c');
+    el.removeAttribute('title');
+  }
+}
+const R=P.map((p,i)=>{
+const li=document.createElement('li');li.className='row';li.style.setProperty('--c',p[1]);
+li.innerHTML=`<label class="pk"><input type="checkbox" aria-label="Incluir ${p[0]} en el pacto"><span class="nm"><i></i>${p[0]}</span></label><div class="st"><button type="button" aria-label="Quitar un escaño a ${p[0]}">−</button><input type="number" min="0" max="350" inputmode="numeric" aria-label="Escaños de ${p[0]}"><button type="button" aria-label="Añadir un escaño a ${p[0]}">+</button></div><input class="sl" type="range" min="0" max="350" aria-label="Deslizador de escaños de ${p[0]}">`;
+$('rows').appendChild(li);
+const q=s=>li.querySelector(s),[b1,b2]=li.querySelectorAll('button'),r={ck:q('.pk input'),nu:q('.st input'),sl:q('.sl')};
+b1.onclick=()=>set(i,v[i]-1);b2.onclick=()=>set(i,v[i]+1);
+r.sl.oninput=()=>set(i,+r.sl.value);r.nu.onchange=()=>{set(i,+r.nu.value);r.nu.value=v[i]};r.ck.onchange=render;
+if(canHover){
+  li.addEventListener('mouseenter',()=>{hoverParty=i;paintSeats()});
+  li.addEventListener('mouseleave',()=>{hoverParty=null;paintSeats()});
+}
+return r});
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const w=document.createElement('div');w.className='confetti';w.setAttribute('aria-hidden','true');
+  const cols=P.map(p=>p[1]);
+  for(let i=0;i<44;i++){
+    const s=document.createElement('i');
+    s.style.left=(50+(Math.random()-.5)*46)+'%';
+    s.style.background=cols[i%cols.length];
+    s.style.setProperty('--x',((Math.random()-.5)*460).toFixed(0)+'px');
+    s.style.setProperty('--y',(200+Math.random()*320).toFixed(0)+'px');
+    s.style.setProperty('--r',(Math.random()*900-450).toFixed(0)+'deg');
+    s.style.animationDelay=(Math.random()*.12).toFixed(2)+'s';
+    const sz=(6+Math.random()*6).toFixed(0)+'px';s.style.width=sz;s.style.height=sz;
+    w.appendChild(s);
+  }
+  document.body.appendChild(w);setTimeout(()=>w.remove(),2200);
+}
+function render(){
+const t=tot(),f=N-t;
+R.forEach((r,i)=>{r.sl.max=v[i]+f;r.sl.value=v[i];r.nu.value=v[i]});
+paintSeats();
+$('tot').textContent=t;
+$('free').textContent=f===0?'Reparto completo':f===1?'Queda 1 escaño por asignar':`Quedan ${f} escaños por asignar`;
+const on=currentPact(),s=[...on].reduce((a,i)=>a+v[i],0),d=M-s,win=on.size>0&&d<=0;
+$('pact').hidden=!on.size;
+$('pact').classList.toggle('win',win);
+$('bar').innerHTML=[...on].map(i=>`<i style="width:${v[i]/N*100}%;background:${P[i][1]}"></i>`).join('');
+if(on.size){
+  const pct=(s/N*100).toFixed(1).replace('.',',');
+  $('pt').textContent=`${[...on].map(i=>P[i][0]).join(' + ')} suman ${s} escaños (${pct}%). `+(win?`Alcanzan la mayoría absoluta (${M}).`:`Falta${d>1?'n':''} ${d} para la mayoría absoluta (${M}).`);
+} else $('pt').textContent='';
+if(win&&!hadMajority)confetti();
+hadMajority=win;
+try{localStorage.setItem('esc29n',JSON.stringify(v))}catch(e){}}
+$('r23').onclick=()=>{v=P.map(p=>p[2]);render();say('Cargado el reparto de 2023 como punto de partida.')};
+$('clr').onclick=()=>{v=P.map(()=>0);R.forEach(r=>r.ck.checked=false);hoverParty=null;render()};
+$('cp').onclick=async()=>{
+const on=currentPact();
+let tx='Simulación de escaños del Congreso de los Diputados\n'+P.map((p,i)=>[p[0],v[i]]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]+': '+a[1]+' ('+(a[1]/N*100).toFixed(1).replace('.',',')+'%)').join('\n')+`\nTotal: ${tot()} de ${N} (mayoría absoluta: ${M})`;
+if(on.size){const s=[...on].reduce((a,i)=>a+v[i],0);tx+=`\nPacto: ${[...on].map(i=>P[i][0]).join(' + ')} = ${s} escaños`}
+const btn=$('cp'),prev=btn.textContent;
+const ok=()=>{btn.textContent='✓ Copiado';btn.classList.add('ok');setTimeout(()=>{btn.textContent=prev;btn.classList.remove('ok')},1400);say('Resumen copiado.')};
+try{await navigator.clipboard.writeText(tx);ok()}catch(e){const a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){say('No se pudo copiar el resumen.')}a.remove()}};
+render();
+</script>
+</body>
+</html>

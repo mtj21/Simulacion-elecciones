@@ -94,12 +94,32 @@ footer a{color:inherit}
 <ul id="rows"></ul>
 </section>
 </div>
-<footer><p>Simulación personal con fines ilustrativos: no es una encuesta, un pronóstico ni un resultado oficial. El reparto de 2023 es una referencia aproximada: Sumar obtuvo 31 escaños, que aquí se dividen entre Frente Amplio (26) y Podemos (5), y el escaño de UPN figura en Otros. Resultados oficiales en el sitio del <a href="https://www.interior.gob.es" target="_blank" rel="noopener">Ministerio del Interior</a>.</p></footer>
+<footer><p>Simulación personal con fines ilustrativos: no es una encuesta, un pronóstico ni un resultado oficial. El reparto de 2023 es una referencia aproximada: Sumar obtuvo 31 escaños, que aquí se dividen entre Frente Amplio (26) y Podemos (5); el escaño de UPN se asigna a UPN. Adelante Andalucía, Nueva Canarias, Teruel Existe, PRC, Ciudadanos y Falange Española de las JONS no obtuvieron escaño en 2023 y aparecen a cero, y la fila «Otros» queda como cajón de sastre para el resto de candidaturas. Resultados oficiales en el sitio del <a href="https://www.interior.gob.es" target="_blank" rel="noopener">Ministerio del Interior</a>.</p></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),N=350,M=176;
 // nombre, color, escaños 2023 (referencia), posición en el hemiciclo
-const P=[['PP','#1b6ec2',137,10],['PSOE','#d8232a',121,2],['Vox','#5fae2e',33,11],['Frente Amplio','#e2327a',26,1],['Podemos','#6c2a8e',5,0],['ERC','#f28c1e',7,5],['Junts','#17a89c',7,7],['EH Bildu','#b4d02e',6,4],['PNV','#12805c',5,6],['BNG','#7cc3e8',1,3],['Coalición Canaria','#e6c229',1,8],['Se Acabó la Fiesta','#8b5e3c',0,12],['Otros','#9aa3ad',1,9]];
+const P=[
+['PP','#1b6ec2',137,15],
+['Vox','#5fae2e',33,16],
+['PSOE','#d8232a',121,3],
+['Frente Amplio','#e2327a',26,2],
+['Podemos','#6c2a8e',5,0],
+['Adelante Andalucía','#00a651',0,1],
+['ERC','#f28c1e',7,6],
+['Junts','#17a89c',7,8],
+['EH Bildu','#b4d02e',6,5],
+['PNV','#12805c',5,7],
+['BNG','#7cc3e8',1,4],
+['Coalición Canaria','#e6c229',1,9],
+['Nueva Canarias','#7cb342',0,10],
+['Teruel Existe','#c1440e',0,11],
+['PRC','#8e1b3a',0,12],
+['UPN','#243b6b',1,13],
+['Ciudadanos','#ff6900',0,14],
+['Se Acabó la Fiesta','#8b5e3c',0,17],
+['Falange Española de las JONS','#455a64',0,18],
+['Otros','#9aa3ad',0,19]];
 const H=P.map((_,i)=>i).sort((a,b)=>P[a][3]-P[b][3]);
 // geometría del hemiciclo
 const K=10,rs=[...Array(K)].map((_,i)=>135+i*155/(K-1)),sr=rs.reduce((a,b)=>a+b),ns=rs.map(r=>Math.round(N*r/sr));
